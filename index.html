@@ -9,9 +9,11 @@
       #stage { position: fixed; left: 0; top: 0; right: 0; bottom: 0; }
       /* 캔버스 크기는 아래 스크립트가 px로 못 박는다. 비워 두면 Unity가 width 속성을 CSS 크기×화소 배율로 다시 쓰고,
          CSS 크기가 그 속성을 따라가서 화면이 프레임마다 배로 커진다(배율 2인 폰에서 스택 넘침으로 죽던 원인). */
-      #unity-canvas { position: absolute; display: block; background: #0d0e14; outline: none; }
+      #unity-canvas { position: absolute; display: block; background: #0d0e14; outline: none; touch-action: none; -webkit-tap-highlight-color: transparent; }
       #loading { position: absolute; left: 50%; top: 50%; width: 200px; margin-left: -100px; margin-top: -3px; height: 6px; border-radius: 3px; background: #2a2c3a; overflow: hidden; }
       #loading-fill { width: 0; height: 100%; background: #e8b64c; transition: width .15s linear; }
+      /* 다운로드 100% 뒤에도 wasm 컴파일·첫 씬까지는 몇 초가 더 걸린다 — 그 몇 초를 «멈춘 화면»으로 두지 않는다. */
+      #loading-text { position: absolute; left: 0; right: 0; top: 50%; margin-top: 12px; font: 13px/1.4 sans-serif; color: #d9d9e6; text-align: center; letter-spacing: .02em; }
       #notice { position: absolute; left: 0; right: 0; top: 0; font: 14px/1.4 sans-serif; color: #fff; text-align: center; }
       #notice div { padding: 8px 12px; background: #7a2a2a; }
     </style>
@@ -20,6 +22,7 @@
     <div id="stage">
       <canvas id="unity-canvas" width="540" height="960" tabindex="-1"></canvas>
       <div id="loading"><div id="loading-fill"></div></div>
+      <div id="loading-text">0%</div>
       <div id="notice"></div>
     </div>
     <script>
@@ -73,12 +76,18 @@
       script.onload = function () {
         var bar = document.getElementById("loading");
         var fill = document.getElementById("loading-fill");
+        var label = document.getElementById("loading-text");
         createUnityInstance(canvas, config, function (p) {
-          fill.style.width = Math.round(100 * p) + "%";
+          var pct = Math.round(100 * p);
+          fill.style.width = pct + "%";
+          // 100%는 «다운로드가 끝났다»일 뿐이다 — 압축 해제·wasm 컴파일·첫 씬 동안은 «준비 중»이라 적는다.
+          label.textContent = pct >= 100 ? "준비 중 …" : pct + "%";
         }).then(function () {
           bar.style.display = "none";
+          label.style.display = "none";
           fit();
         }).catch(function (message) {
+          label.style.display = "none";
           showBanner(String(message), "error");
         });
       };
