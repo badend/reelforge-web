@@ -55,11 +55,14 @@
       }
 
       var buildUrl = "Build";
+      // 99차(W114 §7) — 캐시버스트. 폰이 새 loader와 옛 data를 섞으면 로드가 깨진다.
+      //   템플릿 변수는 빌드마다 같을 수 있으므로 **배포 스크립트가 이 값을 SHA로 덮는다**(publish-web.sh · .ps1의 sed).
+      var v = "1.0.1";
       var config = {
         arguments: [],
-        dataUrl: buildUrl + "/Reelforge.data.unityweb",
-        frameworkUrl: buildUrl + "/Reelforge.framework.js.unityweb",
-        codeUrl: buildUrl + "/Reelforge.wasm.unityweb",
+        dataUrl: buildUrl + "/Reelforge.data.unityweb?v=0996f75e7dc881c33e4acfc65950a94274d9fac8" + v,
+        frameworkUrl: buildUrl + "/Reelforge.framework.js.unityweb?v=0996f75e7dc881c33e4acfc65950a94274d9fac8" + v,
+        codeUrl: buildUrl + "/Reelforge.wasm.unityweb?v=0996f75e7dc881c33e4acfc65950a94274d9fac8" + v,
         streamingAssetsUrl: "StreamingAssets",
         companyName: "DefaultCompany",
         productName: "Reelforge",
@@ -72,7 +75,14 @@
       };
 
       var script = document.createElement("script");
-      script.src = buildUrl + "/Reelforge.loader.js";
+      script.src = buildUrl + "/Reelforge.loader.js?v=0996f75e7dc881c33e4acfc65950a94274d9fac8" + v;
+      // 120차 — **빌드 식별 한 줄**(W157 §3.3 ⑶). 배포 스크립트가 이 `v=`를 커밋 SHA로 덮으므로,
+      //   로더 URL에서 앞 일곱 자리를 꺼내 로딩 줄에 함께 적는다. 유니티가 뜨기 전에도, 뜨지 못해도
+      //   «폰이 어느 빌드를 받았나»가 화면에 보인다. 덮이지 않은 빌드(에디터·개발)면 표식 없이 `%`만 적는다.
+      var stamp7 = (function () {
+        var m = String(script.src).match(/v=([0-9a-f]{7})/);
+        return m ? m[1] : "";
+      })();
       script.onload = function () {
         var bar = document.getElementById("loading");
         var fill = document.getElementById("loading-fill");
@@ -81,7 +91,7 @@
           var pct = Math.round(100 * p);
           fill.style.width = pct + "%";
           // 100%는 «다운로드가 끝났다»일 뿐이다 — 압축 해제·wasm 컴파일·첫 씬 동안은 «준비 중»이라 적는다.
-          label.textContent = pct >= 100 ? "준비 중 …" : pct + "%";
+          label.textContent = (pct >= 100 ? "준비 중 …" : pct + "%") + (stamp7 ? " · " + stamp7 : "");
         }).then(function () {
           bar.style.display = "none";
           label.style.display = "none";
