@@ -60,9 +60,9 @@
       var v = "1.0.1";
       var config = {
         arguments: [],
-        dataUrl: buildUrl + "/Reelforge.data.unityweb?v=6ed4a049d3a5057089bac9b2aed05c08082956fc" + v,
-        frameworkUrl: buildUrl + "/Reelforge.framework.js.unityweb?v=6ed4a049d3a5057089bac9b2aed05c08082956fc" + v,
-        codeUrl: buildUrl + "/Reelforge.wasm.unityweb?v=6ed4a049d3a5057089bac9b2aed05c08082956fc" + v,
+        dataUrl: buildUrl + "/Reelforge.data.unityweb?v=03f51d9fc51ca6c849503873939314afd4cd7464" + v,
+        frameworkUrl: buildUrl + "/Reelforge.framework.js.unityweb?v=03f51d9fc51ca6c849503873939314afd4cd7464" + v,
+        codeUrl: buildUrl + "/Reelforge.wasm.unityweb?v=03f51d9fc51ca6c849503873939314afd4cd7464" + v,
         streamingAssetsUrl: "StreamingAssets",
         companyName: "DefaultCompany",
         productName: "Reelforge",
@@ -75,7 +75,7 @@
       };
 
       var script = document.createElement("script");
-      script.src = buildUrl + "/Reelforge.loader.js?v=6ed4a049d3a5057089bac9b2aed05c08082956fc" + v;
+      script.src = buildUrl + "/Reelforge.loader.js?v=03f51d9fc51ca6c849503873939314afd4cd7464" + v;
       // 120차 — **빌드 식별 한 줄**(W157 §3.3 ⑶). 배포 스크립트가 이 `v=`를 커밋 SHA로 덮으므로,
       //   로더 URL에서 앞 일곱 자리를 꺼내 로딩 줄에 함께 적는다. 유니티가 뜨기 전에도, 뜨지 못해도
       //   «폰이 어느 빌드를 받았나»가 화면에 보인다. 덮이지 않은 빌드(에디터·개발)면 표식 없이 `%`만 적는다.
